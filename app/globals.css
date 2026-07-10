@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ============================================================
+   DESIGN TOKENS  (Tailwind v4 @theme → generates utilities +
+   emits CSS vars to :root for the shader / inline styles)
+============================================================ */
+@theme {
+  /* surfaces */
+  --color-bg: #0c0c0e;
+  --color-raised: #131316;
+  --color-card: #17171b;
+  --color-panel: #1c1c21;
+  --color-hairline: rgba(255, 255, 255, 0.09);
+
+  /* ink */
+  --color-ink: #f4f2ed;
+  --color-ink-dim: rgba(244, 242, 237, 0.66);
+  --color-ink-faint: rgba(244, 242, 237, 0.4);
+
+  /* brand — single accent, no purple/AI gradients */
+  --color-accent: #ff7a3d;
+  --color-accent-strong: #eb5424;
+  --color-green: #4ade80;
+  --color-figma: #0d99ff;
+
+  /* type — self-hosted (fontsource), with graceful fallbacks */
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* motion */
+  --ease-signature: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    --dur-fast: 180ms;
+    --dur: 240ms;
+    --dot: rgba(255, 255, 255, 0.05);
+    --container-max: 1400px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: var(--color-figma);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* Honor reduced motion globally — JS paths also check useReducedMotion */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .dot-grid {
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .grain-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+
+@layer utilities {
+  .ink-stroke {
+    -webkit-text-stroke: 1px var(--color-ink-faint);
+    color: transparent;
+  }
+  .animate-marquee {
+    animation: marquee-x var(--marquee-dur, 32s) linear infinite;
+  }
+  .animate-marquee-reverse {
+    animation: marquee-x var(--marquee-dur, 32s) linear infinite reverse;
+  }
+  .pause-on-hover:hover .animate-marquee,
+  .pause-on-hover:hover .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
